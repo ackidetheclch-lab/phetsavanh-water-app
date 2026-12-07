@@ -1349,18 +1349,26 @@ function saveSyncSettings() {
   showToast('ບັນທຶກການຕັ້ງຄ່າ Google Sheets ແລ້ວ');
 }
 
+async function apiFetchJson(url, method = 'GET', bodyObj = null) {
+  if (window.AndroidBridge && window.AndroidBridge.httpRequest) {
+    const raw = window.AndroidBridge.httpRequest(url, method, bodyObj ? JSON.stringify(bodyObj) : null);
+    try { return JSON.parse(raw); }
+    catch (e) { throw new Error('ຕອບກັບບໍ່ແມ່ນ JSON (ກວດສອບສິດ Deploy = ทุกคน ແລະ ?mode=apk)'); }
+  }
+  const opts = method === 'POST'
+    ? { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(bodyObj) }
+    : {};
+  const res = await fetch(url, opts);
+  return await res.json();
+}
+
 async function pushToSheets(silent = false) {
   const url = state.settings.sheetUrl;
   if (!url) { if (!silent) showToast('ກະລຸນາໃສ່ Web App URL ກ່ອນ'); return; }
   const st = document.getElementById('syncStatusText');
   if (st) st.textContent = '⏳ ກຳລັງສົ່ງຂໍ້ມູນຂຶ້ນ Google Sheets...';
   try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ products: state.products, orders: state.orders })
-    });
-    const data = await res.json();
+    const data = await apiFetchJson(url, 'POST', { products: state.products, orders: state.orders });
     if (data.status === 'ok') {
       if (st) st.textContent = '✅ ສົ່ງຂໍ້ມູນສຳເລັດ: ' + new Date().toLocaleTimeString('lo-LA');
       if (!silent) showToast('ສົ່ງຂໍ້ມູນຂຶ້ນ Google Sheets ສຳເລັດ!');
@@ -1377,8 +1385,7 @@ async function pullFromSheets() {
   const st = document.getElementById('syncStatusText');
   st.textContent = '⏳ ກຳລັງດຶງຂໍ້ມູນຈາກ Google Sheets...';
   try {
-    const res = await fetch(url);
-    const data = await res.json();
+    const data = await apiFetchJson(url, 'GET');
     if (data.status === 'ok') {
       if (data.products?.length) state.products = data.products;
       if (data.orders?.length) state.orders = data.orders;
