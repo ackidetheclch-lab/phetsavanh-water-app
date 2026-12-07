@@ -150,5 +150,39 @@ class MainActivity : AppCompatActivity() {
                 printWebView.loadDataWithBaseURL(null, htmlContent, "text/html", "UTF-8", null)
             }
         }
+        @JavascriptInterface
+        fun httpRequest(urlStr: String, method: String, body: String?): String {
+            return try {
+                var conn = java.net.URL(urlStr).openConnection() as java.net.HttpURLConnection
+                conn.requestMethod = method
+                conn.instanceFollowRedirects = (method == "GET")
+                conn.connectTimeout = 20000
+                conn.readTimeout = 20000
+                if (method == "POST" && body != null) {
+                    conn.doOutput = true
+                    conn.setRequestProperty("Content-Type", "text/plain; charset=UTF-8")
+                    conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+                }
+                var code = conn.responseCode
+                if (code in 301..303) {
+                    val loc = conn.getHeaderField("Location")
+                    if (!loc.isNullOrEmpty()) {
+                        conn.disconnect()
+                        conn = java.net.URL(loc).openConnection() as java.net.HttpURLConnection
+                        conn.requestMethod = "GET"
+                        conn.instanceFollowRedirects = true
+                        conn.connectTimeout = 20000
+                        conn.readTimeout = 20000
+                        code = conn.responseCode
+                    }
+                }
+                val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+                val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
+                conn.disconnect()
+                text
+            } catch (e: Exception) {
+                "{\"status\":\"error\",\"message\":\"${e.message?.replace("\"", "'") ?: "Network error"}\"}"
+            }
+        }
     }
 }
