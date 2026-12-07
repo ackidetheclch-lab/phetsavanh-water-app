@@ -430,9 +430,7 @@
       <button class="pin-key" onclick="pressPin('0')">0</button>
       <button class="pin-key" onclick="backspacePin()">⌫</button>
     </div>
-    <div class="muted" style="text-align:center;margin-top:12px">
-      PIN ເລີ່ມຕົ້ນ: ເຈົ້າຂອງຮ້ານ <b>1111</b> • ຂາຍ <b>2222</b> • ສາງ <b>3333</b>
-    </div>
+
   </div>
 </div>
 
@@ -1380,7 +1378,7 @@ function renderUserManageList() {
         <div class="row-between">
           <div>
             <strong>${meta.icon} ${u.name}</strong>
-            <div class="muted">${meta.label} • PIN: <code>${u.pin}</code></div>
+            <div class="muted">${meta.label} • PIN: <code>••••</code></div>
           </div>
           <div style="display:flex;gap:6px">
             <button class="btn btn-outline btn-sm" onclick="openUserModal('${u.id}')">✏️ ແກ້</button>
