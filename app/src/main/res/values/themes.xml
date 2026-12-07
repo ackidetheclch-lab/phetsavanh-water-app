@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.PhetsavanhWater" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">#0284C7</item>
+        <item name="colorPrimaryDark">#0369A1</item>
+        <item name="colorAccent">#0EA5E9</item>
+        <item name="android:statusBarColor">#0369A1</item>
+    </style>
+</resources>
