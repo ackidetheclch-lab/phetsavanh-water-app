@@ -1512,7 +1512,8 @@ function exportOrderJPG(orderId) {
   ctx.font = 'bold 18px "Noto Sans Lao", "Phetsarath OT", sans-serif';
   ctx.fillText('ລາຍການສິນຄ້າ', 36, y);
   ctx.textAlign = 'right';
-  ctx.fillText('ຈຳນວນ', 480, y);
+  ctx.fillText('ລາຄາ', 415, y);
+  ctx.fillText('ຈຳນວນ', 540, y);
   ctx.fillText('ລວມ (ກີບ)', W - 36, y);
 
   ctx.fillStyle = '#0f172a';
@@ -1520,7 +1521,9 @@ function exportOrderJPG(orderId) {
   o.items.forEach(it => {
     y += rowH;
     ctx.textAlign = 'left'; ctx.fillText(`${it.name} (${it.size})`, 36, y);
-    ctx.textAlign = 'right'; ctx.fillText(`${it.qty} ແພັກ`, 480, y);
+    ctx.textAlign = 'right';
+    ctx.fillText(fmt(it.price), 415, y);
+    ctx.fillText(`${it.qty} ແພັກ`, 540, y);
     ctx.fillText(fmt(it.lineTotal), W - 36, y);
   });
 
